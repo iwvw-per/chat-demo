@@ -13,6 +13,11 @@
   cursor: default;
   transition: background-color var(--ds-duration-base) var(--ds-ease-standard);
 
+  > a {
+    position: absolute;
+    inset: 0;
+  }
+
   &:hover .remove {
     opacity: 1;
   }

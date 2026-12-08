@@ -116,19 +116,27 @@ export const clearStaging = async (): Promise<void> => {
   await apiJson('/api/chat/staging/clear', { method: 'POST' })
 }
 
-export const addStagingSession = async (session: Session): Promise<void> => {
-  await apiJson('/api/chat/staging/sessions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(session),
-  })
+export const addStagingSessions = async (sessions: Session[]): Promise<void> => {
+  for (const session of sessions) {
+    await apiJson('/api/chat/staging/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(session),
+    })
+  }
 }
 
 export const saveStagingFiles = (files: StoredFile[]): Promise<void> =>
   uploadFiles(files, '/api/chat/staging/files')
 
 /** 图片位于会话 JSON 之后;全部读完后回填具体 MIME,保留归档给出的 isImage 标识。 */
-export const updateStagingFileTypes = async (types: ReadonlyMap<string, string>): Promise<void> => {
+export const updateStagingFileTypes = async (
+  types: ReadonlyMap<string, string>,
+  sessionIds: ReadonlySet<string>
+): Promise<void> => {
+  if (sessionIds.size === 0) {
+    return
+  }
   await apiJson('/api/chat/staging/file-types', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
